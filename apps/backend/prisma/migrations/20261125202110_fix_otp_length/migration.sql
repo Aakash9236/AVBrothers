@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "otp_records" ALTER COLUMN "otp" SET DATA TYPE VARCHAR(255);
