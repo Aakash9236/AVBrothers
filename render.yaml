@@ -3,7 +3,7 @@ services:
     name: av-brothers-backend
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile=false && pnpm --filter @av/backend build
+    buildCommand: pnpm install --frozen-lockfile=false && pnpm --filter @av/backend exec prisma generate && pnpm --filter @av/backend build
     startCommand: cd apps/backend && npx prisma migrate deploy && node dist/main
     healthCheckPath: /v1/health/live
     envVars:
