@@ -452,7 +452,7 @@ async function main() {
   });
 
   const sizeMap = new Map<string, string>();
-  for (const [i, sz] of ['M', 'L', 'XL'].entries()) {
+  for (const [i, sz] of ['XS', 'S', 'M', 'L', 'XL', 'XXL'].entries()) {
     const rec = await prisma.attributeValue.upsert({
       where: { attributeId_value: { attributeId: sizeAttr.id, value: sz } },
       update: {},
@@ -514,7 +514,7 @@ async function main() {
       let firstVariant = true;
       for (const colorName of bp.colors) {
         const colorValId = colorMap.get(colorName);
-        for (const sz of ['M', 'L', 'XL']) {
+        for (const sz of ['XS', 'S', 'M', 'L', 'XL', 'XXL']) {
           const sizeValId = sizeMap.get(sz);
           const sku = `AVB-${cat.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)}-${colorName.slice(0, 3).toUpperCase()}-${sz}-${created.id.slice(0, 4).toUpperCase()}`;
           await prisma.productVariant.create({
@@ -552,7 +552,58 @@ async function main() {
     }
   }
 
-  console.log('🎉 Every category now has 5+ multi-color products with consistent galleries!');
+  // 3. Ensure existing products also have XS, S, XXL sizes so NO size filter returns empty
+  const existingProducts = await prisma.product.findMany({
+    where: { status: ProductStatus.ACTIVE, deletedAt: null },
+    include: { variants: { take: 1, include: { attributes: true } } },
+  });
+  for (const p of existingProducts) {
+    const baseVar = p.variants[0];
+    if (!baseVar) continue;
+    const baseColorAttr = baseVar.attributes.find((a) => a.attributeId === colorAttr.id);
+    const colorValId = baseColorAttr?.attributeValueId ?? colorMap.get('Espresso Black');
+    for (const sz of ['XS', 'S', 'M', 'L', 'XL', 'XXL']) {
+      const szId = sizeMap.get(sz);
+      if (!szId || !colorValId) continue;
+      const hasSz = await prisma.productVariant.findFirst({
+        where: {
+          productId: p.id,
+          attributes: { some: { attributeId: sizeAttr.id, attributeValueId: szId } },
+        },
+      });
+      if (!hasSz) {
+        const sku = `AVB-SZ-${sz}-${p.id.slice(0, 6).toUpperCase()}`;
+        const existingSku = await prisma.productVariant.findUnique({ where: { sku } });
+        if (!existingSku) {
+          await prisma.productVariant.create({
+            data: {
+              productId: p.id,
+              sku,
+              title: `${sz}`,
+              mrpPaise: baseVar.mrpPaise,
+              sellingPricePaise: baseVar.sellingPricePaise,
+              attributes: {
+                create: [
+                  { attributeId: colorAttr.id, attributeValueId: colorValId },
+                  { attributeId: sizeAttr.id, attributeValueId: szId },
+                ],
+              },
+              inventory: {
+                create: {
+                  quantityOnHand: 20,
+                  quantityReserved: 0,
+                  quantityAvailable: 20,
+                  lowStockThreshold: 5,
+                },
+              },
+            },
+          });
+        }
+      }
+    }
+  }
+
+  console.log('🎉 Every category, color, and size (XS–XXL) is populated!');
 }
 
 main()
