@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PricingService } from './pricing.service';
-import { BillingConfig, BillingSettingsService } from './billing-settings.service';
+import { BillingConfig, BillingSettingsService, StoreProfileConfig } from './billing-settings.service';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
 import { Roles } from '../../core/decorators/roles.decorator';
@@ -27,6 +27,12 @@ export class PublicPricingController {
       maxCodOrderValuePaise: cfg.maxCodOrderValuePaise,
       showMrpSavings: cfg.showMrpSavings,
     };
+  }
+
+  @Public()
+  @Get('store-profile')
+  getPublicStoreProfile() {
+    return this.billingSettings.getStoreProfile();
   }
 }
 
@@ -63,5 +69,15 @@ export class AdminPricingController {
   @Put('billing-config')
   updateBillingConfig(@Body() body: Partial<BillingConfig>) {
     return this.billingSettings.updateBillingConfig(body);
+  }
+
+  @Get('store-profile')
+  getStoreProfile() {
+    return this.billingSettings.getStoreProfile();
+  }
+
+  @Put('store-profile')
+  updateStoreProfile(@Body() body: Partial<StoreProfileConfig>) {
+    return this.billingSettings.updateStoreProfile(body);
   }
 }

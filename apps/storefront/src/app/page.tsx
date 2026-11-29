@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Truck, ShieldCheck, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useStoreProfile } from '@/lib/useStoreProfile';
 import { ProductCard, ProductCardData } from '@/components/ProductCard';
 import { ProductCardSkeleton } from '@av/ui';
 
@@ -47,6 +48,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 export default function HomePage() {
+  const profile = useStoreProfile();
   const { data: sections } = useQuery({
     queryKey: ['cms-homepage'],
     queryFn: async () => {
@@ -388,14 +390,13 @@ export default function HomePage() {
       <section className="border-t border-line-subtle bg-[#0F0E0C] px-6 py-20 text-center text-[#FAF8F4]">
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#C5A059]">
-            The House of AV Brothers
+            {profile.manifestoEyebrow}
           </p>
           <h2 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">
-            Tailored for Permanence, Not Seasons
+            {profile.manifestoTitle}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-brand-100/80">
-            Every AV Brothers garment is cut from combed organic cottons, breathable Belgian-Indian
-            linens, and brushed merino blends—finished with architectural precision.
+            {profile.manifestoBody}
           </p>
           <Link
             href="/about"

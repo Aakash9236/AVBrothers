@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { api } from '@/lib/api';
 import { useCartStore } from '@/store/cart';
+import { useStoreProfile } from '@/lib/useStoreProfile';
 import { AvLogo } from '@av/ui';
 
 interface CategoryNode {
@@ -33,6 +34,7 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
   const { cart, openDrawer } = useCartStore();
+  const profile = useStoreProfile();
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(searchQuery.trim()), 220);
@@ -97,7 +99,7 @@ export function Header() {
         className="sticky top-0 z-40 border-b border-line-subtle bg-surface-primary/95 backdrop-blur-md"
       >
         <div className="bg-brand-900 px-3 py-1.5 text-center text-[10px] uppercase tracking-[0.14em] text-ink-inverse sm:px-4 sm:text-[11px] sm:tracking-[0.18em]">
-          Complimentary Pan-India Shipping Above ₹999 · Use Code WELCOME10
+          {profile.announcementBar}
         </div>
 
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:h-16 sm:px-6 lg:px-8">

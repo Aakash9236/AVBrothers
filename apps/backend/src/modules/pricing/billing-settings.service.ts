@@ -75,6 +75,47 @@ export const DEFAULT_BILLING_CONFIG: BillingConfig = {
 };
 
 const BILLING_SETTINGS_KEY = 'billing_config';
+const STORE_PROFILE_KEY = 'store_profile';
+
+export interface StoreProfileConfig {
+  brandName: string;
+  tagline: string;
+  announcementBar: string;
+  ceoName: string;
+  seniorManagerName: string;
+  contactPerson: string;
+  phonePrimary: string;
+  phoneSecondary: string;
+  supportEmail: string;
+  businessHours: string;
+  hqTitle: string;
+  hqAddress: string;
+  warehouseTitle: string;
+  warehouseAddress: string;
+  manifestoEyebrow: string;
+  manifestoTitle: string;
+  manifestoBody: string;
+}
+
+export const DEFAULT_STORE_PROFILE: StoreProfileConfig = {
+  brandName: 'AV Brothers',
+  tagline: 'Architectural silhouettes and enduring essentials crafted in India from organic cottons, linen blends, and brushed wools.',
+  announcementBar: 'Complimentary Pan-India Shipping Above ₹999 · Use Code WELCOME10',
+  ceoName: 'Manoj Kumar Gupta',
+  seniorManagerName: 'Vishal Gupta',
+  contactPerson: 'Vishal Gupta',
+  phonePrimary: '+91 9478607971',
+  phoneSecondary: '+91 9888863063',
+  supportEmail: 'concierge@avbrothers.in',
+  businessHours: 'Monday – Saturday, 10:00 AM – 7:00 PM IST',
+  hqTitle: 'AV Brothers Head Office (Punjab)',
+  hqAddress: 'Aman Enclave, Near Swimming Pool, Meharban, Ludhiana, Punjab — 141007, India',
+  warehouseTitle: 'AV Brothers Fulfillment Warehouse (UP)',
+  warehouseAddress: 'Bardahiya Market, Khalilabad, Sant Kabir Nagar, Uttar Pradesh — 272175, India',
+  manifestoEyebrow: 'The House of AV Brothers',
+  manifestoTitle: 'Tailored for Permanence, Not Seasons',
+  manifestoBody: 'Every AV Brothers garment is cut from combed organic cottons, breathable Belgian-Indian linens, and brushed merino blends—finished with architectural precision.',
+};
 
 @Injectable()
 export class BillingSettingsService {
@@ -154,6 +195,46 @@ export class BillingSettingsService {
         },
       });
     }
+
+    return next;
+  }
+
+  async getStoreProfile(): Promise<StoreProfileConfig> {
+    try {
+      const record = await this.prisma.siteSettings.findUnique({
+        where: { key: STORE_PROFILE_KEY },
+      });
+      if (!record || !record.value || typeof record.value !== 'object') {
+        return DEFAULT_STORE_PROFILE;
+      }
+      return {
+        ...DEFAULT_STORE_PROFILE,
+        ...(record.value as Partial<StoreProfileConfig>),
+      };
+    } catch {
+      return DEFAULT_STORE_PROFILE;
+    }
+  }
+
+  async updateStoreProfile(patch: Partial<StoreProfileConfig>): Promise<StoreProfileConfig> {
+    const current = await this.getStoreProfile();
+    const next: StoreProfileConfig = {
+      ...current,
+      ...patch,
+    };
+
+    await this.prisma.siteSettings.upsert({
+      where: { key: STORE_PROFILE_KEY },
+      create: {
+        key: STORE_PROFILE_KEY,
+        group: 'store',
+        label: 'Store Identity, Leadership & Locations',
+        value: next as unknown as Prisma.InputJsonValue,
+      },
+      update: {
+        value: next as unknown as Prisma.InputJsonValue,
+      },
+    });
 
     return next;
   }

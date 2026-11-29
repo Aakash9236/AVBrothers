@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useToastStore } from '@/store/toast';
+import { useStoreProfile } from '@/lib/useStoreProfile';
 import { AvLogo } from '@av/ui';
 
 export function Footer() {
   const [email, setEmail] = useState('');
   const showToast = useToastStore((s) => s.show);
+  const profile = useStoreProfile();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,10 +23,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-16 md:grid-cols-12">
         <div className="md:col-span-4">
           <AvLogo size="md" theme="light" subtitle="Architectural Apparel" />
-          <p className="mt-4 text-sm leading-relaxed text-brand-200/80">
-            Architectural silhouettes and enduring essentials crafted in India from organic cottons,
-            linen blends, and brushed wools.
-          </p>
+          <p className="mt-4 text-sm leading-relaxed text-brand-200/80">{profile.tagline}</p>
           <form onSubmit={handleSubscribe} className="mt-6 flex max-w-sm">
             <input
               type="email"
@@ -73,13 +72,13 @@ export function Footer() {
             <li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li>
           </ul>
           <p className="mt-4 text-xs leading-relaxed text-brand-200/75">
-            CEO &amp; Founder: Manoj Kumar Gupta · Senior Manager: Vishal Gupta
+            CEO &amp; Founder: {profile.ceoName} · Senior Manager: {profile.seniorManagerName}
           </p>
           <p className="mt-1.5 text-xs text-brand-200/70">
-            +91 9478607971 · +91 9888863063 · concierge@avbrothers.in
+            {profile.phonePrimary} · {profile.phoneSecondary} · {profile.supportEmail}
           </p>
           <p className="mt-1.5 text-[11px] text-brand-200/60">
-            HQ: Aman Enclave, Meharban, Ludhiana, Punjab 141007 · Warehouse: Bardahiya Market, Khalilabad, UP 272175
+            HQ: {profile.hqAddress} · Warehouse: {profile.warehouseAddress}
           </p>
         </div>
       </div>

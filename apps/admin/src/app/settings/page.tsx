@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@av/ui';
-import { Check, IndianRupee, Layers, Shield, Truck } from 'lucide-react';
+import { Building2, Check, IndianRupee, Layers, Shield, Truck } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 
 interface MarketplaceChannelConfig {
@@ -30,10 +30,31 @@ interface BillingConfig {
   channels: MarketplaceChannelConfig[];
 }
 
+interface StoreProfileConfig {
+  brandName: string;
+  tagline: string;
+  announcementBar: string;
+  ceoName: string;
+  seniorManagerName: string;
+  contactPerson: string;
+  phonePrimary: string;
+  phoneSecondary: string;
+  supportEmail: string;
+  businessHours: string;
+  hqTitle: string;
+  hqAddress: string;
+  warehouseTitle: string;
+  warehouseAddress: string;
+  manifestoEyebrow: string;
+  manifestoTitle: string;
+  manifestoBody: string;
+}
+
 export default function AdminSettingsPage() {
   const qc = useQueryClient();
   const [saved, setSaved] = useState(false);
   const [form, setForm] = useState<BillingConfig | null>(null);
+  const [profile, setProfile] = useState<StoreProfileConfig | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['admin-billing-config'],
@@ -44,21 +65,35 @@ export default function AdminSettingsPage() {
     retry: false,
   });
 
+  const { data: profileData } = useQuery({
+    queryKey: ['admin-store-profile'],
+    queryFn: async () => {
+      const res = await adminApi.get<{ data: StoreProfileConfig }>('/admin/pricing/store-profile');
+      return res.data.data;
+    },
+    retry: false,
+  });
+
   useEffect(() => {
     if (data && !form) setForm(data);
   }, [data, form]);
 
+  useEffect(() => {
+    if (profileData && !profile) setProfile(profileData);
+  }, [profileData, profile]);
+
   const saveMutation = useMutation({
-    mutationFn: async (payload: BillingConfig) => {
-      const res = await adminApi.put<{ data: BillingConfig }>(
-        '/admin/pricing/billing-config',
-        payload,
-      );
-      return res.data.data;
+    mutationFn: async () => {
+      if (form) {
+        await adminApi.put('/admin/pricing/billing-config', form);
+      }
+      if (profile) {
+        await adminApi.put('/admin/pricing/store-profile', profile);
+      }
     },
-    onSuccess: (updated) => {
-      setForm(updated);
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-billing-config'] });
+      qc.invalidateQueries({ queryKey: ['admin-store-profile'] });
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     },
@@ -67,13 +102,13 @@ export default function AdminSettingsPage() {
   if (isError) {
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Please <a href="/login" className="font-semibold underline">sign in as Admin</a> to manage billing &amp; channel rules.
+        Please <a href="/login" className="font-semibold underline">sign in as Admin</a> to manage store &amp; billing rules.
       </div>
     );
   }
 
-  if (isLoading || !form) {
-    return <p className="text-sm text-slate-500">Loading billing &amp; platform configuration...</p>;
+  if (isLoading || !form || !profile) {
+    return <p className="text-sm text-slate-500">Loading dynamic store &amp; billing configuration...</p>;
   }
 
   const updateChannel = (idx: number, patch: Partial<MarketplaceChannelConfig>) => {
@@ -90,18 +125,18 @@ export default function AdminSettingsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C6B32]">
-            AV Brothers Governance
+            {profile.brandName} Governance
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            Billing, Fees, GST &amp; Channel Controls
+            Store Identity, Billing, GST &amp; Channel Controls
           </h1>
           <p className="text-sm text-slate-500">
-            Configure Flipkart/Meesho-style fee breakdowns, GST slabs, COD limits, and marketplace channels.
+            Dynamically manage leadership, addresses, contact numbers, announcement bar, fees, GST slabs, and channels.
           </p>
         </div>
         {saved && (
           <Badge variant="success" dot>
-            <Check className="h-3 w-3" /> Saved to database
+            <Check className="h-3 w-3" /> All settings saved to database
           </Badge>
         )}
       </div>
@@ -109,10 +144,133 @@ export default function AdminSettingsPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          saveMutation.mutate(form);
+          saveMutation.mutate();
         }}
         className="space-y-6"
       >
+        {/* Dynamic Store Identity, Leadership & Locations */}
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="mb-4 flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-[#8C6B32]" />
+            <h2 className="text-base font-semibold text-slate-900">
+              Store Identity, Leadership, Contact &amp; Locations (Dynamic)
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Brand Name
+              </label>
+              <input
+                type="text"
+                value={profile.brandName}
+                onChange={(e) => setProfile({ ...profile, brandName: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                CEO &amp; Founder
+              </label>
+              <input
+                type="text"
+                value={profile.ceoName}
+                onChange={(e) => setProfile({ ...profile, ceoName: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Senior Manager
+              </label>
+              <input
+                type="text"
+                value={profile.seniorManagerName}
+                onChange={(e) => setProfile({ ...profile, seniorManagerName: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Contact Person
+              </label>
+              <input
+                type="text"
+                value={profile.contactPerson}
+                onChange={(e) => setProfile({ ...profile, contactPerson: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Primary Phone
+              </label>
+              <input
+                type="text"
+                value={profile.phonePrimary}
+                onChange={(e) => setProfile({ ...profile, phonePrimary: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Secondary Phone
+              </label>
+              <input
+                type="text"
+                value={profile.phoneSecondary}
+                onChange={(e) => setProfile({ ...profile, phoneSecondary: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Support Email
+              </label>
+              <input
+                type="email"
+                value={profile.supportEmail}
+                onChange={(e) => setProfile({ ...profile, supportEmail: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Header Announcement Bar
+              </label>
+              <input
+                type="text"
+                value={profile.announcementBar}
+                onChange={(e) => setProfile({ ...profile, announcementBar: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Headquarters Address
+              </label>
+              <input
+                type="text"
+                value={profile.hqAddress}
+                onChange={(e) => setProfile({ ...profile, hqAddress: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Warehouse Address
+              </label>
+              <input
+                type="text"
+                value={profile.warehouseAddress}
+                onChange={(e) => setProfile({ ...profile, warehouseAddress: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Fees & Shipping */}
           <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
@@ -370,16 +528,16 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-            <Shield className="h-3.5 w-3.5" /> Persisted in PostgreSQL (`site_settings`) &amp; applied immediately at checkout
+            <Shield className="h-3.5 w-3.5" /> Persisted in PostgreSQL (`site_settings`) &amp; applied live across Storefront
           </span>
           <button
             type="submit"
             disabled={saveMutation.isPending}
             className="rounded-md bg-[#0F0E0C] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            {saveMutation.isPending ? 'Saving...' : 'Save Billing & Channel Rules'}
+            {saveMutation.isPending ? 'Saving...' : 'Save All Dynamic Settings'}
           </button>
         </div>
       </form>

@@ -37,9 +37,10 @@ export function CartDrawer() {
     }
   };
 
+  const freeShippingThreshold = cart?.freeShippingThresholdPaise ?? FREE_SHIPPING_THRESHOLD;
   const afterDiscount = Math.max(0, (cart?.subtotalPaise ?? 0) - (cart?.discountPaise ?? 0));
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount);
-  const progressPct = Math.min(100, Math.round((afterDiscount / FREE_SHIPPING_THRESHOLD) * 100));
+  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - afterDiscount);
+  const progressPct = Math.min(100, Math.round((afterDiscount / Math.max(1, freeShippingThreshold)) * 100));
 
   return (
     <AnimatePresence>
