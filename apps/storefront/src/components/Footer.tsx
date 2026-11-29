@@ -72,8 +72,14 @@ export function Footer() {
             <li><Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li>
           </ul>
-          <p className="mt-4 text-xs text-brand-200/70">
-            concierge@avbrothers.in · Mon–Sat, 10 AM – 7 PM IST
+          <p className="mt-4 text-xs leading-relaxed text-brand-200/75">
+            CEO &amp; Founder: Manoj Kumar Gupta · Senior Manager: Vishal Gupta
+          </p>
+          <p className="mt-1.5 text-xs text-brand-200/70">
+            +91 9478607971 · +91 9888863063 · concierge@avbrothers.in
+          </p>
+          <p className="mt-1.5 text-[11px] text-brand-200/60">
+            HQ: Aman Enclave, Meharban, Ludhiana, Punjab 141007 · Warehouse: Bardahiya Market, Khalilabad, UP 272175
           </p>
         </div>
       </div>
