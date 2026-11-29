@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
-const backendOrigin = (process.env.BACKEND_ORIGIN || 'http://localhost:4000').replace(/\/$/, '');
+const defaultBackend = process.env.VERCEL
+  ? 'https://av-brothers-backend.onrender.com'
+  : 'http://localhost:4000';
+
+const backendOrigin = (process.env.BACKEND_ORIGIN || defaultBackend).replace(/\/$/, '');
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@av/ui', '@av/config'],

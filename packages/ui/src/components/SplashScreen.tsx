@@ -18,7 +18,7 @@ export interface SplashScreenProps {
  */
 export function SplashScreen({
   storageKey = 'av_brothers_splash_seen',
-  durationMs = 1350,
+  durationMs = 1250,
   subtitle = 'ARCHITECTURAL APPAREL · EST. INDIA',
   forceShow = false,
 }: SplashScreenProps) {
@@ -27,8 +27,6 @@ export function SplashScreen({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced && !forceShow) return;
 
     const alreadySeen = sessionStorage.getItem(storageKey);
     if (alreadySeen && !forceShow) return;
@@ -36,7 +34,7 @@ export function SplashScreen({
     setVisible(true);
     sessionStorage.setItem(storageKey, '1');
 
-    const exitTimer = setTimeout(() => setExiting(true), durationMs - 320);
+    const exitTimer = setTimeout(() => setExiting(true), Math.max(400, durationMs - 300));
     const hideTimer = setTimeout(() => setVisible(false), durationMs);
 
     return () => {
@@ -55,7 +53,6 @@ export function SplashScreen({
         exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Subtle architectural radial glow */}
       <div
         className="pointer-events-none absolute inset-0 opacity-30"
         style={{
@@ -80,7 +77,6 @@ export function SplashScreen({
           {subtitle}
         </p>
 
-        {/* Precision progress bar */}
         <div className="mt-8 h-[1.5px] w-44 overflow-hidden bg-white/15">
           <div
             className="h-full bg-[#C5A059] transition-all duration-1000 ease-out"
